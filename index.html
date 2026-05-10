@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sayısal Loto - Renkli Tasarım</title>
+    <style>
+       
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Mor ve mavi tonlarında modern bir geçiş */
+            background: linear-gradient(135deg, #ffea00 0%, #ff0000 100%);
+        }
+
+        
+        .main-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px); 
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            max-width: 700px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        h2 {
+            color: #4a148c;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .row { margin-bottom: 25px; text-align: center; }
+
+        
+        input {
+            width: 55px;
+            height: 40px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            margin: 5px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 8px rgba(118, 75, 162, 0.3);
+        }
+
+        
+        .loto-row {
+            background: #fff5f5;
+            border: 3px dashed #e53e3e;
+            padding: 20px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+
+       
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            margin-left: 10px;
+        }
+
+        button:active { transform: scale(0.95); }
+
+        #btnTahmin {
+            background: #4a90e2;
+            color: white;
+        }
+
+        #btnTahmin:hover { background: #357abd; }
+
+        #btnKura {
+            background: #48bb78;
+            color: white;
+        }
+
+        #btnKura:hover { background: #38a169; }
+
+        button:disabled {
+            background: #a0aec0 !important;
+            cursor: not-allowed;
+        }
+
+        .label-result {
+            display: block;
+            margin-top: 15px;
+            font-size: 18px;
+            color: #2d3748;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        #lblAdet { color: #e53e3e; }
+    </style>
+</head>
+<body>
+
+<div class="main-card">
+    <h2>🎰 Sayısal Loto Paneli</h2>
+    
+    <div class="row">
+        <p><strong>Tahminlerinizi Girin:</strong></p>
+        <input type="number" class="tahmin-input">
+        <input type="number" class="tahmin-input">
+        <input type="number" class="tahmin-input">
+        <input type="number" class="tahmin-input">
+        <input type="number" class="tahmin-input">
+        <input type="number" class="tahmin-input">
+        <div style="margin-top: 15px;">
+            <button id="btnTahmin">Tahminleri Onayla</button>
+        </div>
+    </div>
+
+    <div class="row">
+        <button id="btnKura" disabled>🔄 Kurayı Çek</button>
+    </div>
+
+    <div class="row">
+        <h3 style="color: #c53030;">Loto Sonuçları</h3>
+        <div class="loto-row" id="lotoGrup">
+            <input type="text" readonly>
+            <input type="text" readonly>
+            <input type="text" readonly>
+            <input type="text" readonly>
+            <input type="text" readonly>
+            <input type="text" readonly>
+        </div>
+    </div>
+
+    <div id="sonucPaneli" style="text-align: center;">
+        <label id="lblBilinenler" class="label-result">Bilinen Sayılar: ---</label>
+        <label id="lblAdet" class="label-result">Bilinen Adet: 0</label>
+    </div>
+</div>
+
+<script>
+    const tahminInputs = document.querySelectorAll('.tahmin-input');
+    const btnTahmin = document.getElementById('btnTahmin');
+    const btnKura = document.getElementById('btnKura');
+    const lotoInputs = document.querySelectorAll('#lotoGrup input');
+    const lblBilinenler = document.getElementById('lblBilinenler');
+    const lblAdet = document.getElementById('lblAdet');
+
+    tahminInputs.forEach((input, index) => {
+        input.addEventListener('change', () => {
+            let value = parseInt(input.value);
+            if (!isNaN(value)) {
+                for (let i = 0; i < tahminInputs.length; i++) {
+                    if (i !== index && parseInt(tahminInputs[i].value) === value) {
+                        alert("Aynı tahmin bir kez girilebilir.");
+                        input.value = "";
+                        return;
+                    }
+                }
+            }
+        });
+    });
+
+    btnTahmin.addEventListener('click', () => {
+        let degerler = [];
+        let hata = false;
+        for (let input of tahminInputs) {
+            let val = parseInt(input.value);
+            if (isNaN(val) || val < 1 || val > 49) {
+                alert("1-49 sayıları arasında bir sayı girmelisiniz");
+                hata = true;
+                break;
+            }
+            degerler.push(val);
+        }
+        if (!hata) {
+            degerler.sort((a, b) => a - b);
+            tahminInputs.forEach((input, i) => input.value = degerler[i]);
+            btnTahmin.disabled = true;
+            btnKura.disabled = false;
+        }
+    });
+
+    btnKura.addEventListener('click', () => {
+        let lotoSayilari = [];
+        while (lotoSayilari.length < 6) {
+            let r = Math.floor(Math.random() * 49) + 1;
+            if (!lotoSayilari.includes(r)) lotoSayilari.push(r);
+        }
+        lotoSayilari.sort((a, b) => a - b);
+        lotoInputs.forEach((input, i) => input.value = lotoSayilari[i]);
+        let tahminler = Array.from(tahminInputs).map(input => parseInt(input.value));
+        let bilinenler = tahminler.filter(s => lotoSayilari.includes(s));
+        lblBilinenler.innerText = "Bilinen Sayılar: " + (bilinenler.length > 0 ? bilinenler.join(", ") : "Yok");
+        lblAdet.innerText = "Bilinen Adet: " + bilinenler.length;
+        btnKura.disabled = true;
+    });
+</script>
+
+</body>
+</html>
